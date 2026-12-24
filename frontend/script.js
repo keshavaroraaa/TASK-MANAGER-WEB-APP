@@ -1,5 +1,5 @@
 const guest = new URLSearchParams(location.search).has("guest");
-const API_BASE = "https://task-manager-backend-21.onrender.com";
+const API_BASE = "";
 
 async function apiRequest(endpoint, method = "GET", body) {
   const headers = { "Content-Type": "application/json" };
