@@ -8,45 +8,46 @@
   </head>
   <body>
     <nav>
-      <strong class="logo">TaskMate</strong><a href="login.html">Log in ↗</a>
+      <strong class="logo">TaskMate</strong
+      ><a href="login.html">Log in &nbsp; ↗</a>
     </nav>
-    <main class="hero">
-      <section>
-        <small>PERSONAL TASK PLANNER</small>
-        <h1>Clear your head.<br /><em>Plan your day.</em></h1>
-        <p>
-          Capture the little things, flag what matters and check off your wins
-          as you go.
-        </p>
-        <a class="btn btn-primary" href="dashboard.html?guest"
-          >Start planning &nbsp; →</a
-        ><a class="btn" href="signup.html">Create account</a>
-        <p class="note">Start as a guest. Tasks stay in this browser.</p>
-      </section>
-      <aside aria-label="Example task list">
-        <div class="paper">
-          <small>MONDAY &nbsp; / &nbsp; MY LIST</small>
-          <h2>Today's focus</h2>
-          <div class="sample"><b>✓</b><s>Morning walk</s></div>
-          <div class="sample"><b>✓</b><s>Send project brief</s></div>
-          <div class="sample"><b></b>Review designs <i>High</i></div>
-          <div class="sample"><b></b>Pick up groceries</div>
-          <progress value="2" max="4"></progress>2 of 4 complete
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Make space for<br /><em>what matters.</em></h1>
+          <p>A daily planner for your tasks, priorities and progress.</p>
+          <a class="btn btn-primary" href="dashboard.html?guest"
+            >Start planning &nbsp; →</a
+          ><a class="btn" href="signup.html">Create account</a>
+          <div class="note">Guest tasks stay in this browser.</div>
         </div>
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <path
-            fill="#ff825c"
-            d="M50 0L60 22 82 10 77 35 100 40 81 55 95 78 68 75 65 100 48 81 27 97 27 72 1 75 16 53 0 36 25 32 21 7 42 22Z"
-          />
-          <path
-            d="M38 40v6m20-6v6M34 55q14 22 30 0"
-            fill="none"
-            stroke="#24263b"
-            stroke-width="4"
-            stroke-linecap="round"
-          />
-        </svg>
-      </aside>
+        <div class="art" aria-hidden="true">
+          <span class="orbit"></span><span class="tile"></span
+          ><span class="sphere"></span><span class="cube"></span>
+        </div>
+        <a class="scroll" href="#preview">↓ &nbsp; Scroll down</a>
+      </section>
+      <section id="preview">
+        <div>
+          <h2>One list.<br /><em>A clearer day.</em></h2>
+          <p>
+            Flag the tasks that need your attention. Filter out the rest until
+            you're ready.
+          </p>
+          <a href="dashboard.html?guest">Open your list →</a>
+        </div>
+        <aside class="card" aria-label="Example task list">
+          <h3>Today's focus</h3>
+          <label
+            ><input type="checkbox" checked /><span>Morning walk</span></label
+          ><label
+            ><input type="checkbox" /><span>Review designs</span
+            ><i class="high">High</i></label
+          ><label
+            ><input type="checkbox" /><span>Pick up groceries</span></label
+          >
+        </aside>
+      </section>
     </main>
   </body>
 </html>
