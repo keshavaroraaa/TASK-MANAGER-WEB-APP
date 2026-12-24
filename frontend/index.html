@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="motion.css" />
     <script src="motion.js" defer></script>
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" type="image/svg+xml" href="/taskmate.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f3e9" />
   </head>
   <body>
     <nav>
@@ -16,22 +20,24 @@
     <main>
       <section class="hero">
         <div>
-          <h1>Make space for<br /><em>what matters.</em></h1>
-          <p>A daily planner for your tasks, priorities and progress.</p>
+          <h1>A little order<br /><em>for your day.</em></h1>
+          <p>Write it down, pick what comes first, and cross it off.</p>
           <a class="btn btn-primary" href="dashboard.html?guest"
             >Start planning &nbsp; →</a
           ><a class="btn" href="signup.html">Create account</a>
-          <div class="note">Guest tasks stay in this browser.</div>
+          <div class="note">
+            No sign-up needed. Guest lists live in this browser.
+          </div>
         </div>
         <div class="art" aria-hidden="true">
           <span class="orbit"></span><span class="tile"></span
           ><span class="sphere"></span><span class="cube"></span>
         </div>
-        <a class="scroll" href="#preview">↓ &nbsp; Scroll down</a>
+        <a class="scroll" href="#preview">↓ &nbsp; Try the checklist</a>
       </section>
       <section id="preview">
         <div>
-          <h2>One list.<br /><em>A clearer day.</em></h2>
+          <h2>What’s on<br /><em>your list?</em></h2>
           <p>
             Flag the tasks that need your attention. Filter out the rest until
             you're ready.
@@ -55,8 +61,8 @@
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <defs>
               <linearGradient id="glow">
-                <stop stop-color="#e08fff" />
-                <stop offset="1" stop-color="#ff568a" />
+                <stop stop-color="#f98246" />
+                <stop offset="1" stop-color="#da4516" />
               </linearGradient>
             </defs>
             <circle cx="60" cy="60" r="49" />

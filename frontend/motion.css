@@ -33,14 +33,14 @@ main {
   width: 100%;
   transform: rotate(-90deg);
   fill: none;
-  stroke: #432167;
+  stroke: #dedacd;
   stroke-width: 9;
   stroke-linecap: round;
 }
 .arc {
   stroke-dasharray: 1;
   stroke-dashoffset: var(--remaining, 0.667);
-  filter: drop-shadow(0 0 3px #ff6ab764);
+  filter: drop-shadow(0 0 3px #bb481220);
   transition: stroke-dashoffset 0.8s ease;
 }
 .dial output {

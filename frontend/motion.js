@@ -20,7 +20,7 @@ let frame;
 function draw() {
   frame = null;
   const p = Math.min(1, Math.max(0, scrollY / innerHeight));
-  tile.style.transform = `translateY(${p * 62}%) perspective(600px) rotateY(${-27 + p * 66}deg) rotateX(${19 - p * 34}deg) rotateZ(${25 - p * 52}deg)`;
+  tile.style.transform = `translateY(${p * 62}%) perspective(600px) rotateY(${-15 + p * 54}deg) rotateX(${12 - p * 34}deg) rotateZ(${11 - p * 40}deg)`;
   cube.style.transform = `translate(${-270 * p}%,${120 * p}%) rotate(${35 + p * 190}deg) scale(${1 + p * 0.5})`;
   sphere.style.transform = `translate(${350 * p}%,${-240 * p}%) scale(${1 + p * 0.65})`;
   orbit.style.transform = `translateY(${70 * p}%) rotate(${-32 + 95 * p}deg)`;
