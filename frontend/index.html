@@ -1,62 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="TaskMate helps you manage daily tasks efficiently with a clean and simple interface." />
-  <title>TaskMate — Manage Your Tasks</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body class="landing-page">
-
-  <nav class="navbar">
-    <div class="logo">✅ TaskMate</div>
-    <div class="nav-links">
-      <a href="login.html">Login</a>
-      <a href="signup.html" class="btn btn-primary">Sign Up Free</a>
-    </div>
-  </nav>
-
-  <main class="hero">
-    <div class="hero-content">
-      <h1>Stay Organized.<br />Get Things Done.</h1>
-      <p>TaskMate helps you manage your daily tasks simply and effectively. No clutter, just focus.</p>
-      <div class="hero-buttons">
-        <a href="signup.html" class="btn btn-primary btn-large">Get Started — It's Free</a>
-        <a href="login.html" class="btn btn-outline btn-large">I Have an Account</a>
-      </div>
-    </div>
-
-    <div class="hero-image">
-      <div class="task-preview">
-        <div class="preview-header">My Tasks</div>
-        <div class="preview-task completed">✅ Buy groceries</div>
-        <div class="preview-task">📝 Finish project report</div>
-        <div class="preview-task high">🔴 Call the dentist</div>
-        <div class="preview-task">📅 Team meeting at 3pm</div>
-      </div>
-    </div>
-  </main>
-
-  <section class="features">
-    <div class="feature-card">
-      <span class="feature-icon">🔐</span>
-      <h3>Secure Login</h3>
-      <p>Your account is protected with JWT authentication.</p>
-    </div>
-
-    <div class="feature-card">
-      <span class="feature-icon">📋</span>
-      <h3>Full CRUD</h3>
-      <p>Create, edit, complete, and delete tasks easily.</p>
-    </div>
-
-    <div class="feature-card">
-      <span class="feature-icon">🎯</span>
-      <h3>Priority Levels</h3>
-      <p>Mark tasks as low, medium, or high priority.</p>
-    </div>
-  </section>
-
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TaskMate — Your daily planner</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <strong class="logo">TaskMate</strong><a href="login.html">Log in ↗</a>
+    </nav>
+    <main class="hero">
+      <section>
+        <small>PERSONAL TASK PLANNER</small>
+        <h1>Clear your head.<br /><em>Plan your day.</em></h1>
+        <p>
+          Capture the little things, flag what matters and check off your wins
+          as you go.
+        </p>
+        <a class="btn btn-primary" href="dashboard.html?guest"
+          >Start planning &nbsp; →</a
+        ><a class="btn" href="signup.html">Create account</a>
+        <p class="note">Start as a guest. Tasks stay in this browser.</p>
+      </section>
+      <aside aria-label="Example task list">
+        <div class="paper">
+          <small>MONDAY &nbsp; / &nbsp; MY LIST</small>
+          <h2>Today's focus</h2>
+          <div class="sample"><b>✓</b><s>Morning walk</s></div>
+          <div class="sample"><b>✓</b><s>Send project brief</s></div>
+          <div class="sample"><b></b>Review designs <i>High</i></div>
+          <div class="sample"><b></b>Pick up groceries</div>
+          <progress value="2" max="4"></progress>2 of 4 complete
+        </div>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path
+            fill="#ff825c"
+            d="M50 0L60 22 82 10 77 35 100 40 81 55 95 78 68 75 65 100 48 81 27 97 27 72 1 75 16 53 0 36 25 32 21 7 42 22Z"
+          />
+          <path
+            d="M38 40v6m20-6v6M34 55q14 22 30 0"
+            fill="none"
+            stroke="#24263b"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+        </svg>
+      </aside>
+    </main>
+  </body>
 </html>

@@ -1,198 +1,152 @@
-let allTasks = [];
-let currentFilter = "all";
-let editingTaskId = null;
-
-window.addEventListener("DOMContentLoaded", () => {
-  requireAuth();
-
-  const user = JSON.parse(localStorage.getItem("user"));
-  if (user) {
-    document.getElementById("user-greeting").textContent = `Hello, ${user.name}!`;
-  }
-
-  loadTasks();
-
-  document.getElementById("logout-btn").addEventListener("click", logout);
-  document.getElementById("add-task-btn").addEventListener("click", handleAddTask);
-  document.getElementById("cancel-edit-btn").addEventListener("click", closeModal);
-  document.getElementById("save-edit-btn").addEventListener("click", handleSaveEdit);
-
-  document.querySelectorAll(".filter-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentFilter = btn.dataset.filter;
-      renderTasks();
-    });
-  });
-});
+requireAuth();
+const byId = (id) => document.getElementById(id);
+const list = byId("tasks-container");
+const modal = byId("edit-modal");
+const filters = document.querySelectorAll(".filter-btn");
+const storageKey = "taskmate.guest.tasks";
+let tasks = [];
+let filter = "all";
+let editing;
+const user = guest ? null : JSON.parse(localStorage.getItem("user"));
+byId("user-greeting").textContent = guest
+  ? "Guest · Saved in this browser"
+  : user?.name || "My account";
+byId("logout-btn").textContent = guest ? "Exit guest" : "Log out";
+byId("logout-btn").onclick = logout;
 
 async function loadTasks() {
+  byId("add-task-btn").disabled = true;
   try {
-    allTasks = await apiRequest("/api/tasks");
-    renderTasks();
-  } catch (err) {
-    document.getElementById("tasks-container").innerHTML =
-      `<div class="alert alert-error">Failed to load tasks: ${err.message}</div>`;
+    tasks = guest
+      ? JSON.parse(localStorage.getItem(storageKey) || "[]")
+      : await apiRequest("/api/tasks");
+    render();
+    byId("add-task-btn").disabled = false;
+  } catch (error) {
+    list.textContent = error.message + " ";
+    const retry = document.createElement("button");
+    retry.textContent = "Retry";
+    retry.onclick = loadTasks;
+    list.append(retry);
   }
 }
 
-function renderTasks() {
-  const container = document.getElementById("tasks-container");
-
-  let filtered = allTasks;
-  if (currentFilter === "pending") filtered = allTasks.filter((t) => !t.completed);
-  if (currentFilter === "completed") filtered = allTasks.filter((t) => t.completed);
-  if (currentFilter === "high") filtered = allTasks.filter((t) => t.priority === "high");
-
-  document.getElementById("total-count").textContent = allTasks.length;
-  document.getElementById("pending-count").textContent = allTasks.filter((t) => !t.completed).length;
-  document.getElementById("done-count").textContent = allTasks.filter((t) => t.completed).length;
-
-  if (filtered.length === 0) {
-    container.innerHTML = `<div class="empty-state">
-      <span>📭</span>
-      <p>No tasks here yet. Add one above!</p>
-    </div>`;
-    return;
-  }
-
-  container.innerHTML = filtered
-    .map((task) => {
-      const priorityLabel = { low: "🟢 Low", medium: "🟡 Medium", high: "🔴 High" }[task.priority];
-      const date = new Date(task.createdAt).toLocaleDateString();
-
-      return `
-        <div class="task-card ${task.completed ? "task-completed" : ""} priority-${task.priority}">
-          <div class="task-left">
-            <input
-              type="checkbox"
-              class="task-checkbox"
-              ${task.completed ? "checked" : ""}
-              onchange="toggleComplete('${task._id}', this.checked)"
-            />
-            <div class="task-info">
-              <div class="task-title ${task.completed ? "strikethrough" : ""}">${task.title}</div>
-              ${task.description ? `<div class="task-desc">${task.description}</div>` : ""}
-              <div class="task-meta">
-                <span class="priority-badge priority-${task.priority}">${priorityLabel}</span>
-                <span class="task-date">${date}</span>
-              </div>
-            </div>
-          </div>
-          <div class="task-actions">
-            <button class="btn btn-sm btn-edit" onclick="openEditModal('${task._id}')">✏️ Edit</button>
-            <button class="btn btn-sm btn-delete" onclick="handleDelete('${task._id}')">🗑️ Delete</button>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
+async function changeTask(method, id, fields) {
+  const path = id ? "/api/tasks/" + id : "/api/tasks";
+  let saved;
+  if (!guest) saved = await apiRequest(path, method, fields);
+  else if (method === "POST")
+    saved = {
+      ...fields,
+      _id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      completed: false,
+    };
+  else saved = { ...tasks.find((task) => task._id === id), ...fields };
+  let next;
+  if (method === "POST") next = [saved, ...tasks];
+  if (method === "PUT")
+    next = tasks.map((task) => (task._id === id ? saved : task));
+  if (method === "DELETE") next = tasks.filter((task) => task._id !== id);
+  if (guest) localStorage.setItem(storageKey, JSON.stringify(next));
+  tasks = next;
+  if (method === "POST") filter = "all";
+  render();
 }
 
-async function handleAddTask() {
-  const title = document.getElementById("task-title").value.trim();
-  const description = document.getElementById("task-desc").value.trim();
-  const priority = document.getElementById("task-priority").value;
-  const errorBox = document.getElementById("form-error");
-
-  errorBox.classList.add("hidden");
-
-  if (!title) {
-    showError(errorBox, "Task title cannot be empty.");
-    return;
+function render() {
+  const done = tasks.filter((task) => task.completed).length;
+  byId("total-count").textContent = tasks.length;
+  byId("pending-count").textContent = tasks.length - done;
+  byId("done-count").textContent = done;
+  filters.forEach((btn) =>
+    btn.classList.toggle("active", btn.dataset.filter === filter),
+  );
+  const visible = tasks.filter((task) => {
+    if (filter === "high") return task.priority === "high";
+    if (filter === "completed") return task.completed;
+    if (filter === "pending") return !task.completed;
+    return true;
+  });
+  list.replaceChildren();
+  if (!visible.length)
+    list.textContent = tasks.length
+      ? "No tasks match this filter."
+      : "Your list is clear. Add your first task to get started.";
+  for (const task of visible) {
+    const row = byId("task-row").content.firstElementChild.cloneNode(true);
+    const check = row.querySelector("input");
+    check.checked = task.completed;
+    check.setAttribute("aria-label", "Complete " + task.title);
+    row.querySelector("strong").textContent = task.title;
+    row.querySelector("p").textContent = task.description;
+    const badge = row.querySelector("i");
+    badge.textContent = task.priority;
+    badge.className = task.priority;
+    row.querySelector("time").textContent = new Date(
+      task.createdAt,
+    ).toLocaleDateString();
+    check.onchange = async () => {
+      check.disabled = true;
+      try {
+        await changeTask("PUT", task._id, { completed: check.checked });
+      } catch (error) {
+        render();
+        alert(error.message);
+      }
+    };
+    row.querySelector(".delete").onclick = async () => {
+      if (!confirm("Delete this task?")) return;
+      try {
+        await changeTask("DELETE", task._id);
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+    row.querySelector(".edit").onclick = () => {
+      editing = task._id;
+      byId("edit-title").value = task.title;
+      byId("edit-desc").value = task.description;
+      byId("edit-priority").value = task.priority;
+      modal.showModal();
+    };
+    list.append(row);
   }
-
-  const btn = document.getElementById("add-task-btn");
-  btn.textContent = "Adding...";
-  btn.disabled = true;
-
-  try {
-    const newTask = await apiRequest("/api/tasks", "POST", { title, description, priority });
-
-    allTasks.unshift(newTask);
-    renderTasks();
-
-    document.getElementById("task-title").value = "";
-    document.getElementById("task-desc").value = "";
-    document.getElementById("task-priority").value = "medium";
-  } catch (err) {
-    showError(errorBox, err.message);
-  }
-
-  btn.textContent = "Add Task";
-  btn.disabled = false;
 }
-
-async function toggleComplete(taskId, completed) {
-  try {
-    const updated = await apiRequest(`/api/tasks/${taskId}`, "PUT", { completed });
-    allTasks = allTasks.map((t) => (t._id === taskId ? updated : t));
-    renderTasks();
-  } catch (err) {
-    alert("Failed to update task: " + err.message);
-  }
-}
-
-async function handleDelete(taskId) {
-  if (!confirm("Are you sure you want to delete this task?")) return;
-
-  try {
-    await apiRequest(`/api/tasks/${taskId}`, "DELETE");
-    allTasks = allTasks.filter((t) => t._id !== taskId);
-    renderTasks();
-  } catch (err) {
-    alert("Failed to delete task: " + err.message);
-  }
-}
-
-function openEditModal(taskId) {
-  const task = allTasks.find((t) => t._id === taskId);
-  if (!task) return;
-
-  editingTaskId = taskId;
-
-  document.getElementById("edit-title").value = task.title;
-  document.getElementById("edit-desc").value = task.description || "";
-  document.getElementById("edit-priority").value = task.priority;
-
-  document.getElementById("edit-modal").classList.remove("hidden");
-}
-
-function closeModal() {
-  editingTaskId = null;
-  document.getElementById("edit-modal").classList.add("hidden");
-}
-
-async function handleSaveEdit() {
-  if (!editingTaskId) return;
-
-  const title = document.getElementById("edit-title").value.trim();
-  const description = document.getElementById("edit-desc").value.trim();
-  const priority = document.getElementById("edit-priority").value;
-
-  if (!title) {
-    alert("Title cannot be empty.");
-    return;
-  }
-
-  try {
-    const updated = await apiRequest(`/api/tasks/${editingTaskId}`, "PUT", {
+filters.forEach(
+  (btn) =>
+    (btn.onclick = () => {
+      filter = btn.dataset.filter;
+      render();
+    }),
+);
+byId("cancel-edit-btn").onclick = () => modal.close();
+for (const prefix of ["task", "edit"]) {
+  const form = byId(prefix + "-form");
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const title = byId(prefix + "-title").value.trim();
+    if (!title) return alert("Give your task a title.");
+    const fields = {
       title,
-      description,
-      priority,
-    });
-
-    allTasks = allTasks.map((t) => (t._id === editingTaskId ? updated : t));
-    renderTasks();
-    closeModal();
-  } catch (err) {
-    alert("Failed to save changes: " + err.message);
-  }
+      description: byId(prefix + "-desc").value.trim(),
+      priority: byId(prefix + "-priority").value,
+    };
+    const button = event.submitter;
+    button.disabled = true;
+    try {
+      if (prefix === "edit") {
+        await changeTask("PUT", editing, fields);
+        modal.close();
+      } else {
+        await changeTask("POST", null, fields);
+        form.reset();
+      }
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
 }
-
-document.getElementById("edit-modal").addEventListener("click", (e) => {
-  if (e.target === document.getElementById("edit-modal")) {
-    closeModal();
-  }
-});
+loadTasks();

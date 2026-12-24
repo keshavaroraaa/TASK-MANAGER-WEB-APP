@@ -1,29 +1,32 @@
+const guest = new URLSearchParams(location.search).has("guest");
 const API_BASE = "https://task-manager-backend-21.onrender.com";
 
-async function apiRequest(endpoint, method = "GET", body = null) {
-  const options = {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-    },
-  };
-
+async function apiRequest(endpoint, method = "GET", body) {
+  const headers = { "Content-Type": "application/json" };
   const token = localStorage.getItem("token");
-  if (token) {
-    options.headers["Authorization"] = `Bearer ${token}`;
+  if (token) headers.Authorization = "Bearer " + token;
+  let response;
+  try {
+    response = await fetch(API_BASE + endpoint, {
+      method,
+      headers,
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(65000),
+    });
+  } catch {
+    throw new Error(
+      "Can't reach the account server. Check your connection or try again in a minute.",
+    );
   }
-
-  if (body) {
-    options.body = JSON.stringify(body);
+  if (response.status === 401 && token && endpoint.startsWith("/api/tasks")) {
+    logout();
+    throw new Error("Please sign in again.");
   }
-
-  const response = await fetch(`${API_BASE}${endpoint}`, options);
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || "Something went wrong.");
-  }
-
+  const data = await response.json().catch(() => null);
+  if (!data || !response.ok)
+    throw new Error(
+      data?.message || "Account service unavailable. Please try again later.",
+    );
   return data;
 }
 
@@ -31,23 +34,16 @@ function showError(element, message) {
   element.textContent = message;
   element.classList.remove("hidden");
 }
-
 function requireAuth() {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    window.location.href = "login.html";
-  }
+  if (!guest && !localStorage.getItem("token")) location.replace("login.html");
 }
-
 function redirectIfLoggedIn() {
-  const token = localStorage.getItem("token");
-  if (token) {
-    window.location.href = "dashboard.html";
-  }
+  if (localStorage.getItem("token")) location.replace("dashboard.html");
 }
-
 function logout() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  window.location.href = "login.html";
+  if (!guest) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+  }
+  location.href = "index.html";
 }
