@@ -1,0 +1,84 @@
+main {
+  overflow: clip;
+}
+.progress-scene {
+  width: min(86%, 1440px);
+  min-height: 90svh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10%;
+  margin: auto;
+  padding: 90px 0;
+}
+.progress-scene h2 {
+  font-size: clamp(44px, 6vw, 90px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-weight: 550;
+}
+.progress-scene p {
+  font-size: clamp(19px, 1.7vw, 28px);
+  max-width: 30ch;
+  margin: 26px 0;
+}
+.dial {
+  position: relative;
+  width: min(40%, 490px);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.dial svg {
+  width: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #432167;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--remaining, 0.667);
+  filter: drop-shadow(0 0 3px #ff6ab764);
+  transition: stroke-dashoffset 0.8s ease;
+}
+.dial output {
+  position: absolute;
+  font-size: clamp(40px, 6vw, 95px);
+  font-weight: 550;
+  letter-spacing: -0.05em;
+}
+@media (max-width: 850px) {
+  .progress-scene {
+    flex-direction: column;
+    gap: 48px;
+    justify-content: center;
+  }
+  .dial {
+    width: min(74%, 300px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: perspective(900px) translateY(55px) rotateX(6deg);
+    transition:
+      opacity 0.65s ease,
+      transform 0.9s cubic-bezier(0.2, 0.75, 0.2, 1);
+    transition-delay: var(--delay, 0ms);
+  }
+  .reveal.visible,
+  .reveal:focus-within {
+    opacity: 1;
+    transform: none;
+  }
+  .dial:not(.visible).reveal .arc {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc {
+    transition: none;
+  }
+}
